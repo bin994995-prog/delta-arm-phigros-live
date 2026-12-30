@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>让机械臂跟上节拍 · 实机演奏</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#292258,transparent 55%),#050825;color:white;font:16px system-ui,sans-serif;min-height:100vh}main{max-width:680px;margin:auto;padding:28px 18px}small,b{color:#65eefe;letter-spacing:2px}h1{margin:5px 0 20px;font-size:clamp(26px,7vw,40px)}video{width:100%;display:block;aspect-ratio:1.82;background:black;border-radius:8px}button{cursor:pointer;color:white;background:none;width:100%;display:flex;align-items:center;gap:14px;font:600 17px system-ui;padding:12px 4px;border:0;border-bottom:1px solid #ffffff25}button[aria-pressed=true]{color:#65eefe;background:#52dafc13}i{width:88px;aspect-ratio:1.65;background-size:267% auto;background-position:80% 44%;clip-path:polygon(13% 0,100% 0,87% 100%,0 100%)}span{font-size:13px;white-space:nowrap;margin-left:auto;padding-right:8px}p,footer{font-size:13px;line-height:1.7;color:#bcc6e4}footer{margin-top:24px}button:focus-visible{outline:2px solid cyan}
+</style><main><small>DELTA ROBOT × PHIGROS</small><h1>让机械臂跟上<b>节拍</b></h1>
+<video id="player" controls playsinline preload="none" poster="live.png"></video><p id="msg" role="status">选择曲目，观看机械臂实机演奏</p><section id="list"></section><footer>机电测试与智能控制　第四组</footer></main>
+<script>
+const durations=['2:58','2:53','1:56','2:56'];
+const v=document.querySelector('video'),msg=document.querySelector('#msg'),list=document.querySelector('#list');
+['Glaciaxion','Broken Sky','dB doll','Grimheart'].forEach((name,i)=>{
+const b=document.createElement('button');
+b.innerHTML='<i style="background-image:url('+i+'.jpg)"></i>'+name+'<span aria-hidden="true">'+durations[i]+'　▶</span>';
+b.onclick=()=>{
+for(const item of list.children)item.setAttribute('aria-pressed',String(item===b));
+msg.textContent='正在加载 '+name;
+v.onpause=()=>{if(!v.ended&&v.currentTime>0)msg.textContent='已暂停 '+name};
+v.onplaying=()=>msg.textContent='正在播放 '+name;
+v.onerror=()=>msg.textContent=name+' 暂时无法播放，请稍后再试。';
+v.onended=()=>msg.textContent=name+' 演奏结束，选择下一首继续观看。';
+v.src='videos/song'+(i+1)+'.mp4';
+v.play().catch(e=>{if(e.name==='NotAllowedError')msg.textContent='请点击播放器观看 '+name});
+};list.appendChild(b)
+})
+</script></html>
